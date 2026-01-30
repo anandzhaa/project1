@@ -1,0 +1,114 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/checkout.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="checkout-container">
+    <h2 class="checkout-title"> Checkout</h2>
+    
+    {% if messages %}
+    {% for message in messages %}
+    <div class="success-message">
+        <i class="fas fa-check-circle"></i>
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+    
+    <div class="checkout-grid">
+        <div class="form-section">
+            <h3>Shipping Information</h3>
+            <form method="post" class="checkout-form" id="checkout-form">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="{{ form.receipt_name.id_for_label }}">Full Name</label>
+                    {{ form.receipt_name }}
+                    {% if form.receipt_name.errors %}
+                    <div class="error-message">{{ form.receipt_name.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.phone.id_for_label }}">Phone Number</label>
+                    {{ form.phone }}
+                    {% if form.phone.errors %}
+                    <div class="error-message">{{ form.phone.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.address.id_for_label }}">Delivery Address</label>
+                    {{ form.address }}
+                    {% if form.address.errors %}
+                    <div class="error-message">{{ form.address.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.city.id_for_label }}">City</label>
+                    {{ form.city }}
+                    {% if form.city.errors %}
+                    <div class="error-message">{{ form.city.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="payment-method">
+                    <h4 class="payment-method-title">Payment Method</h4>
+                    <div class="cod-info">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>Cash on Delivery Only</span>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="cart-summary">
+            <h3>Order Summary</h3>
+            {% if cart.items.all %}
+                {% for item in cart.items.all %}
+                <div class="cart-item">
+                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="product-image">
+                    <div class="product-details">
+                        <span class="product-name">{{ item.product.name }}</span>
+                        <span class="product-quantity">Quantity: {{ item.quantity }}</span>
+                    </div>
+                    <span class="product-price">Rs {{ item.total_price }}</span>
+                </div>
+                {% endfor %}
+
+                <div class="summary-totals">
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span>Rs {{ cart.total_price }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping:</span>
+                        <span>Rs {{ shipping_charge }}</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total:</span>
+                        <span>Rs {{ cart.total_price|add:shipping_charge }}</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="checkout-button" form="checkout-form">
+                    Place Order
+                </button>
+            {% else %}
+                <div class="empty-cart-message">
+                    <p>Your cart is empty. Please add items before checking out.</p>
+                    <a href="{% url 'store:home' %}" class="btn-outline">Continue Shopping</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+{% endblock %}
+
+{% endblock %}

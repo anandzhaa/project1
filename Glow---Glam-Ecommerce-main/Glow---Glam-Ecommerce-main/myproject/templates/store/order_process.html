@@ -1,0 +1,308 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    .order-detail-container {
+        max-width: 1000px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+    }
+
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    .order-info {
+        margin-bottom: 2rem;
+    }
+
+    .order-info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+    }
+
+    .info-box {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 8px;
+    }
+
+    .info-box h3 {
+        color: #8B6B61;
+        margin-bottom: 1rem;
+        font-size: 1.2rem;
+    }
+
+    .info-item {
+        margin-bottom: 0.5rem;
+        color: #666;
+    }
+
+    .info-item strong {
+        color: #333;
+        margin-right: 0.5rem;
+    }
+
+    .order-items {
+        margin-top: 2rem;
+    }
+
+    .item-card {
+        display: grid;
+        grid-template-columns: 80px 1fr auto;
+        gap: 1.5rem;
+        padding: 1rem;
+        border-bottom: 1px solid #eee;
+        align-items: center;
+    }
+
+    .item-image {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+
+    .item-details h4 {
+        margin: 0;
+        color: #333;
+        font-size: 1.1rem;
+    }
+
+    .item-price {
+        color: #8B6B61;
+        font-weight: 600;
+    }
+
+    .order-total {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 2px solid #f0f0f0;
+        text-align: right;
+    }
+
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-processing { background: #cce5ff; color: #004085; }
+    .status-delivering { background: #d4edda; color: #155724; }
+    .status-delivered { background: #d1e7dd; color: #0f5132; }
+
+    .order-progress {
+        margin: 2rem 0;
+        padding: 2rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+
+    .progress-steps {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        margin-top: 2rem;
+    }
+
+    .progress-steps::before {
+        content: '';
+        position: absolute;
+        top: 25px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: #dee2e6;
+        z-index: 1;
+    }
+
+    .step {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        width: 25%;
+    }
+
+    .step-icon {
+        width: 50px;
+        height: 50px;
+        background: #fff;
+        border: 2px solid #dee2e6;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+    }
+
+    .step.active .step-icon {
+        background: #8B6B61;
+        border-color: #8B6B61;
+        color: #fff;
+    }
+
+    .step.completed .step-icon {
+        background: #28a745;
+        border-color: #28a745;
+        color: #fff;
+    }
+
+    @media (max-width: 768px) {
+        .order-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .item-card {
+            grid-template-columns: 60px 1fr auto;
+            gap: 1rem;
+        }
+
+        .item-image {
+            width: 60px;
+            height: 60px;
+        }
+
+        .progress-steps {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2rem;
+        }
+
+        .progress-steps::before {
+            width: 2px;
+            height: 100%;
+            left: 25px;
+            top: 0;
+        }
+
+        .step {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .step-icon {
+            margin: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="order-detail-container">
+    <div class="order-header">
+        <div>
+            <h2>Order #{{ order.id }}</h2>
+            <p>Placed on {{ order.created_at|date:"F j, Y" }}</p>
+        </div>
+        <div class="status-badge status-{{ order.status|lower }}">
+            {{ order.status }}
+        </div>
+    </div>
+
+    <div class="order-progress">
+        <h3>Order Progress</h3>
+        <div class="progress-steps">
+            <div class="step {% if order.status == 'pending' or order.status == 'processing' or order.status == 'shipped' or order.status == 'delivered' %}completed{% endif %}">
+                <div class="step-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <span>Order Placed</span>
+            </div>
+            <div class="step {% if order.status == 'processing' or order.status == 'shipped' or order.status == 'delivered' %}completed{% elif order.status == 'pending' %}active{% endif %}">
+                <div class="step-icon">
+                    <i class="fas fa-clipboard-check"></i>
+                </div>
+                <span>Processing</span>
+            </div>
+            <div class="step {% if order.status == 'shipped' or order.status == 'delivered' %}completed{% elif order.status == 'processing' %}active{% endif %}">
+                <div class="step-icon">
+                    <i class="fas fa-truck"></i>
+                </div>
+                <span>Shipped</span>
+            </div>
+            <div class="step {% if order.status == 'delivered' %}completed{% elif order.status == 'shipped' %}active{% endif %}">
+                <div class="step-icon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <span>Delivered</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="order-info">
+        <div class="order-info-grid">
+            <div class="info-box">
+                <h3>Shipping Information</h3>
+                <div class="info-item">
+                    <strong>Name:</strong> {{ order.receipt_name }}
+                </div>
+                <div class="info-item">
+                    <strong>Phone:</strong> {{ order.phone }}
+                </div>
+                <div class="info-item">
+                    <strong>Address:</strong> {{ order.address }}
+                </div>
+                <div class="info-item">
+                    <strong>City:</strong> {{ order.city }}
+                </div>
+            </div>
+            <div class="info-box">
+                <h3>Payment Information</h3>
+                <div class="info-item">
+                    <strong>Payment Method:</strong> Cash on Delivery
+                </div>
+                <div class="info-item">
+                    <strong>Payment Status:</strong> 
+                    {% if order.is_paid %}
+                        <span class="text-success">Paid</span>
+                    {% else %}
+                        <span class="text-warning">Pending</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="order-items">
+        <h3>Order Items</h3>
+        {% for item in order.items.all %}
+        <div class="item-card">
+            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="item-image">
+            <div class="item-details">
+                <h4>{{ item.product.name }}</h4>
+                <p>Quantity: {{ item.quantity }}</p>
+            </div>
+            <div class="item-price">
+                Rs {{ item.price }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="order-total">
+        <div class="mb-2">
+            <strong>Subtotal:</strong> Rs {{ order.get_total_cost|add:"-100" }}
+        </div>
+        <div class="mb-2">
+            <strong>Shipping:</strong> Rs 100
+        </div>
+        <div class="h4">
+            <strong>Total:</strong> Rs {{ order.get_total_cost }}
+        </div>
+    </div>
+</div>
+{% endblock %}
